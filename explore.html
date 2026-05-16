@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Cyber OS Terminal</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            color: lime;
+            text-align: center;
+            background: black;
+            overflow: hidden;
+        }
+
+        #desktop {
+            display: none;
+            padding-top: 40px;
+        }
+
+        .icon {
+            display: inline-block;
+            margin: 20px;
+            padding: 15px;
+            border: 1px solid lime;
+            cursor: pointer;
+        }
+
+        #login {
+            padding-top: 120px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        #message {
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+
+<body id="screen">
+
+<!-- LOGIN SCREEN -->
+<div id="login">
+
+    <h1 id="title">SYSTEM LOGIN</h1>
+
+    <input type="text" placeholder="Username"><br>
+    <input type="password" placeholder="Password"><br>
+
+    <button onclick="login()">ENTER SYSTEM</button>
+
+    <p id="message"></p>
+
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+
+    <h1 id="osTitle">CYBER OS</h1>
+
+    <div class="icon" onclick="openApp('notes')">📝 Notes</div>
+    <div class="icon" onclick="openApp('files')">📁 Files</div>
+    <div class="icon" onclick="openApp('terminal')">⚡ Terminal</div>
+
+    <p id="appWindow"></p>
+
+</div>
+
+<script>
+
+let correctPassword = "mbole";
+let stage = 0;
+
+/* GLITCH ENGINE */
+setInterval(() => {
+    if(document.getElementById("desktop").style.display === "block"){
+        let colors = ["black", "#050505", "#001100", "#0a0a0a"];
+        document.body.style.background = colors[Math.floor(Math.random() * colors.length)];
+    }
+}, 400);
+
+
+/* LOGIN SYSTEM */
+function login(){
+
+    let pass = document.querySelector("input[type='password']").value;
+
+    if(pass !== correctPassword){
+        document.getElementById("title").innerHTML = "ACCESS DENIED";
+        document.body.style.background = "darkred";
+        document.getElementById("message").innerHTML = "Wrong password";
+        return;
+    }
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("desktop").style.display = "block";
+
+    typeText("SYSTEM BOOTING...", "osTitle");
+
+    setTimeout(() => {
+        document.getElementById("osTitle").innerHTML = "CYBER OS ONLINE";
+    }, 2000);
+}
+
+
+/* TYPEWRITER EFFECT */
+function typeText(text, id){
+    let i = 0;
+    let el = document.getElementById(id);
+    el.innerHTML = "";
+
+    let interval = setInterval(() => {
+        el.innerHTML += text[i];
+        i++;
+
+        if(i >= text.length){
+            clearInterval(interval);
+        }
+    }, 80);
+}
+
+
+/* FAKE APPS */
+function openApp(app){
+
+    if(app === "notes"){
+        typeText("Opening Notes System...", "appWindow");
+    }
+
+    else if(app === "files"){
+        typeText("Accessing File Directory...", "appWindow");
+    }
+
+    else if(app === "terminal"){
+        typeText("Launching Secure Terminal...", "appWindow");
+    }
+
+}
+
+</script>
+
+</body>
+</html>
