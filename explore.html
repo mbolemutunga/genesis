@@ -1,154 +1,492 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>Cyber OS Terminal</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
+    <title>Cyber OS</title>
 
     <style>
+        :root {
+            color-scheme: dark;
+            --neon: #78f7b2;
+            --cyan: #66d9ef;
+            --panel: rgba(8, 18, 20, 0.92);
+            --line: rgba(120, 247, 178, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
+            min-height: 100vh;
             margin: 0;
-            font-family: Arial;
-            color: lime;
-            text-align: center;
-            background: black;
             overflow: hidden;
+            font-family: "Courier New", monospace;
+            color: var(--neon);
+            background:
+                radial-gradient(circle at 50% 20%, rgba(24, 90, 69, 0.25), transparent 35rem),
+                linear-gradient(145deg, #020606, #050b0d 70%);
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 3px,
+                rgba(120, 247, 178, 0.025) 4px
+            );
+        }
+
+        #login,
+        #desktop {
+            min-height: 100vh;
+        }
+
+        #login {
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .login-card {
+            width: min(420px, 100%);
+            padding: 32px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            box-shadow: 0 0 40px rgba(120, 247, 178, 0.08);
+            text-align: left;
+        }
+
+        .login-card h1 {
+            margin: 0 0 8px;
+            text-align: center;
+            letter-spacing: 0.18em;
+        }
+
+        .login-card p {
+            margin: 0 0 24px;
+            color: #a6bdb2;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+        }
+
+        input,
+        textarea,
+        button {
+            font: inherit;
+        }
+
+        input {
+            width: 100%;
+            margin-bottom: 18px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            outline: none;
+            color: #effff7;
+            background: #030707;
+        }
+
+        input:focus,
+        textarea:focus,
+        button:focus-visible,
+        .icon:focus-visible,
+        .file-row:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 3px;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: 1px solid var(--neon);
+            border-radius: 5px;
+            color: #06100a;
+            background: var(--neon);
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #9cffcc;
+        }
+
+        #enterButton {
+            width: 100%;
         }
 
         #desktop {
             display: none;
-            padding-top: 40px;
+            grid-template-rows: auto 1fr;
+            padding: 24px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 980px;
+            width: 100%;
+            margin: 0 auto 18px;
+        }
+
+        #osTitle {
+            margin: 0;
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            letter-spacing: 0.08em;
+        }
+
+        #clock {
+            color: #a6bdb2;
+        }
+
+        .desktop-shell {
+            display: grid;
+            grid-template-columns: minmax(180px, 220px) minmax(320px, 1fr);
+            gap: 16px;
+            max-width: 980px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 0;
+        }
+
+        .launcher,
+        .app-window {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .launcher {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px;
         }
 
         .icon {
-            display: inline-block;
-            margin: 20px;
-            padding: 15px;
-            border: 1px solid lime;
+            width: 100%;
+            padding: 14px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            color: var(--neon);
+            background: transparent;
             cursor: pointer;
+            text-align: left;
         }
 
-        #login {
-            padding-top: 120px;
+        .icon:hover,
+        .icon[aria-selected="true"] {
+            border-color: var(--line);
+            background: rgba(120, 247, 178, 0.08);
         }
 
-        input {
-            padding: 10px;
-            margin: 5px;
+        .app-window {
+            min-height: 420px;
+            padding: 22px;
+            overflow: auto;
+            text-align: left;
         }
 
-        button {
-            padding: 10px 20px;
+        .app-window h2 {
+            margin-top: 0;
+        }
+
+        .notes-editor {
+            width: 100%;
+            min-height: 330px;
+            resize: vertical;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            color: #dff8ea;
+            background: #020505;
+            line-height: 1.6;
+        }
+
+        .file-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin: 8px 0;
+            padding: 12px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            color: #dff8ea;
+            background: rgba(120, 247, 178, 0.04);
             cursor: pointer;
+            text-align: left;
+        }
+
+        .file-row:hover {
+            border-color: var(--line);
+        }
+
+        .file-preview {
+            margin-top: 14px;
+            padding: 14px;
+            border-left: 2px solid var(--cyan);
+            color: #b8cbc1;
+            background: rgba(102, 217, 239, 0.04);
+        }
+
+        #terminalOutput {
+            min-height: 280px;
+            margin: 0 0 12px;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .terminal-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-form span {
+            color: var(--cyan);
+        }
+
+        #terminalInput {
+            margin: 0;
         }
 
         #message {
-            margin-top: 20px;
+            min-height: 1.2em;
+            color: #ff9e9e;
         }
 
+        @media (max-width: 680px) {
+            body {
+                overflow: auto;
+            }
+
+            #desktop {
+                min-height: 100vh;
+                padding: 16px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .desktop-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .launcher {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .icon {
+                text-align: center;
+            }
+
+            .app-window {
+                min-height: 380px;
+            }
+        }
     </style>
 </head>
 
-<body id="screen">
+<body>
+    <main id="login">
+        <form class="login-card" id="loginForm">
+            <h1>CYBER OS</h1>
+            <p>Local session interface</p>
 
-<!-- LOGIN SCREEN -->
-<div id="login">
+            <label for="displayName">Display name</label>
+            <input id="displayName" name="displayName" type="text" maxlength="24" autocomplete="name"
+                placeholder="Guest">
 
-    <h1 id="title">SYSTEM LOGIN</h1>
+            <button id="enterButton" type="submit">ENTER SYSTEM</button>
+            <p id="message" role="status"></p>
+        </form>
+    </main>
 
-    <input type="text" placeholder="Username"><br>
-    <input type="password" placeholder="Password"><br>
+    <main id="desktop">
+        <header class="topbar">
+            <h1 id="osTitle">CYBER OS</h1>
+            <time id="clock"></time>
+        </header>
 
-    <button onclick="login()">ENTER SYSTEM</button>
+        <div class="desktop-shell">
+            <nav class="launcher" aria-label="Applications">
+                <button class="icon" type="button" data-app="notes" aria-selected="true">📝 Notes</button>
+                <button class="icon" type="button" data-app="files" aria-selected="false">📁 Files</button>
+                <button class="icon" type="button" data-app="terminal" aria-selected="false">⚡ Terminal</button>
+            </nav>
 
-    <p id="message"></p>
+            <section class="app-window" id="appWindow" aria-live="polite"></section>
+        </div>
+    </main>
 
-</div>
+    <script>
+        const login = document.getElementById("login");
+        const desktop = document.getElementById("desktop");
+        const loginForm = document.getElementById("loginForm");
+        const displayName = document.getElementById("displayName");
+        const appWindow = document.getElementById("appWindow");
+        const clock = document.getElementById("clock");
+        let bootTimeout;
 
-<!-- DESKTOP -->
-<div id="desktop">
-
-    <h1 id="osTitle">CYBER OS</h1>
-
-    <div class="icon" onclick="openApp('notes')">📝 Notes</div>
-    <div class="icon" onclick="openApp('files')">📁 Files</div>
-    <div class="icon" onclick="openApp('terminal')">⚡ Terminal</div>
-
-    <p id="appWindow"></p>
-
-</div>
-
-<script>
-
-let correctPassword = "qwerty";
-let stage = 0;
-
-/* GLITCH ENGINE */
-setInterval(() => {
-    if(document.getElementById("desktop").style.display === "block"){
-        let colors = ["black", "#050505", "#001100", "#0a0a0a"];
-        document.body.style.background = colors[Math.floor(Math.random() * colors.length)];
-    }
-}, 400);
-
-
-/* LOGIN SYSTEM */
-function login(){
-
-    let pass = document.querySelector("input[type='password']").value;
-
-    if(pass !== correctPassword){
-        document.getElementById("title").innerHTML = "ACCESS DENIED";
-        document.body.style.background = "darkred";
-        document.getElementById("message").innerHTML = "Wrong password";
-        return;
-    }
-
-    document.getElementById("login").style.display = "none";
-    document.getElementById("desktop").style.display = "block";
-
-    typeText("SYSTEM BOOTING...", "osTitle");
-
-    setTimeout(() => {
-        document.getElementById("osTitle").innerHTML = "CYBER OS ONLINE";
-    }, 2000);
-}
-
-
-/* TYPEWRITER EFFECT */
-function typeText(text, id){
-    let i = 0;
-    let el = document.getElementById(id);
-    el.innerHTML = "";
-
-    let interval = setInterval(() => {
-        el.innerHTML += text[i];
-        i++;
-
-        if(i >= text.length){
-            clearInterval(interval);
+        function enterSystem() {
+            const name = displayName.value.trim() || "Guest";
+            login.style.display = "none";
+            desktop.style.display = "grid";
+            document.getElementById("osTitle").textContent = `WELCOME, ${name.toUpperCase()}`;
+            openApp("notes");
+            bootTimeout = window.setTimeout(() => {
+                document.getElementById("osTitle").textContent = "CYBER OS ONLINE";
+            }, 1500);
         }
-    }, 80);
-}
 
+        loginForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            enterSystem();
+        });
 
-/* FAKE APPS */
-function openApp(app){
+        function updateClock() {
+            clock.textContent = new Intl.DateTimeFormat([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            }).format(new Date());
+        }
 
-    if(app === "notes"){
-        typeText("Opening Notes System...", "appWindow");
-    }
+        updateClock();
+        setInterval(updateClock, 1000);
 
-    else if(app === "files"){
-        typeText("Accessing File Directory...", "appWindow");
-    }
+        function openApp(app) {
+            document.querySelectorAll(".icon").forEach((button) => {
+                button.setAttribute("aria-selected", String(button.dataset.app === app));
+            });
 
-    else if(app === "terminal"){
-        typeText("Launching Secure Terminal...", "appWindow");
-    }
+            if (app === "notes") {
+                renderNotes();
+            } else if (app === "files") {
+                renderFiles();
+            } else {
+                renderTerminal();
+            }
+        }
 
-}
+        document.querySelectorAll(".icon").forEach((button) => {
+            button.addEventListener("click", () => openApp(button.dataset.app));
+        });
 
-</script>
+        function renderNotes() {
+            appWindow.innerHTML = `
+                <h2>📝 Secure Notes</h2>
+                <label for="notesEditor">Your note</label>
+                <textarea class="notes-editor" id="notesEditor"
+                    placeholder="Write something..."></textarea>
+                <p id="saveStatus" role="status"></p>
+            `;
 
+            const editor = document.getElementById("notesEditor");
+            const saveStatus = document.getElementById("saveStatus");
+            editor.value = localStorage.getItem("cyber-os-notes") || "";
+            editor.addEventListener("input", () => {
+                localStorage.setItem("cyber-os-notes", editor.value);
+                saveStatus.textContent = "Saved locally";
+            });
+        }
+
+        function renderFiles() {
+            appWindow.innerHTML = `
+                <h2>📁 File Directory</h2>
+                <button class="file-row" type="button" data-file="mission">
+                    <span>mission.txt</span><span>1 KB</span>
+                </button>
+                <button class="file-row" type="button" data-file="system">
+                    <span>system.log</span><span>2 KB</span>
+                </button>
+                <button class="file-row" type="button" data-file="readme">
+                    <span>README.md</span><span>3 KB</span>
+                </button>
+                <div class="file-preview" id="filePreview">Select a file to preview it.</div>
+            `;
+
+            const files = {
+                mission: "MISSION: Explore the system and create a local note.",
+                system: "[OK] Interface loaded\\n[OK] Local storage available\\n[INFO] No server connection",
+                readme: "# Cyber OS\\nA keyboard-friendly, browser-only desktop interface."
+            };
+
+            document.querySelectorAll(".file-row").forEach((row) => {
+                row.addEventListener("click", () => {
+                    document.getElementById("filePreview").textContent =
+                        files[row.dataset.file];
+                });
+            });
+        }
+
+        function renderTerminal() {
+            appWindow.innerHTML = `
+                <h2>⚡ Terminal</h2>
+                <div id="terminalOutput" role="log" aria-live="polite">Type "help" for commands.</div>
+                <form class="terminal-form" id="terminalForm">
+                    <label for="terminalInput" hidden>Terminal command</label>
+                    <span>&gt;</span>
+                    <input id="terminalInput" type="text" autocomplete="off"
+                        aria-label="Terminal command">
+                </form>
+            `;
+
+            const form = document.getElementById("terminalForm");
+            const input = document.getElementById("terminalInput");
+            const output = document.getElementById("terminalOutput");
+            input.focus();
+
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const command = input.value.trim();
+                if (!command) return;
+
+                let response;
+                const [name, ...args] = command.split(/\s+/);
+
+                if (name === "help") {
+                    response = "Commands: help, about, status, date, echo, clear";
+                } else if (name === "about") {
+                    response = "Cyber OS — a browser-only interactive desktop.";
+                } else if (name === "status") {
+                    response = "Interface online. Local storage ready.";
+                } else if (name === "date") {
+                    response = new Date().toString();
+                } else if (name === "echo") {
+                    response = args.join(" ");
+                } else if (name === "clear") {
+                    output.textContent = "";
+                    input.value = "";
+                    input.focus();
+                    return;
+                } else {
+                    response = `Command not found: ${name}`;
+                }
+
+                output.textContent += `\\n&gt; ${command}\\n${response}`;
+                input.value = "";
+                input.focus();
+            });
+        }
+    </script>
 </body>
+
 </html>
